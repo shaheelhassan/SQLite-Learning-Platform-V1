@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-weight: 500; margin-bottom: 0.5rem;">SQL Master Quizzes</h1>
+            <p style="color: var(--text-grey);">Track your progress and earn XP by completing challenges.</p>
+        </div>
+        <div class="card"
+            style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: #e8f0fe; border: none; border-radius: 50px;">
+            <div style="font-size: 1.5rem;">🏆</div>
+            <div>
+                <div style="font-weight: 500; color: var(--google-blue);">Your Level</div>
+                <div style="font-size: 0.85rem; color: var(--text-grey);">Rank: SQL Novice</div>
+            </div>
+            <div style="margin-left: 1rem; padding-left: 1rem; border-left: 1px solid #c2d7fa;">
+                <div style="font-weight: 500; color: var(--google-blue);">{{ total_xp }} XP</div>
+                <div
+                    style="font-size: 0.8rem; height: 6px; background: white; border-radius: 10px; margin-top: 4px; overflow: hidden;">
+                    <div style="width: 30%; height: 100%; background: var(--google-blue);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+        {% for quiz in quizzes %}
+        <div class="card" style="display: flex; flex-direction: column; position: relative; overflow: hidden;">
+            {% if quiz.id in completed %}
+            <div
+                style="position: absolute; top: 10px; right: -30px; background: var(--google-green); color: white; padding: 5px 40px; transform: rotate(45deg); font-size: 0.7rem; font-weight: 500;">
+                COMPLETED</div>
+            {% endif %}
+
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <span
+                        class="badge-difficulty {% if quiz.difficulty == 'Beginner' %}text-beginner{% elif quiz.difficulty == 'Intermediate' %}text-intermediate{% else %}text-advanced{% endif %}">
+                        {{ quiz.difficulty }}
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--text-grey);">10 Questions</span>
+                </div>
+                <h3 style="margin-bottom: 0.5rem; color: var(--text-dark);">{{ quiz.title }}</h3>
+                <p style="color: var(--text-grey); font-size: 0.9rem; margin-bottom: 1.5rem;">{{ quiz.description }}</p>
+            </div>
+
+            <button onclick="window.location.href='/quiz/{{ quiz.id }}'" class="btn-primary" style="width: 100%;">
+                {% if quiz.id in completed %}Retake Quiz{% else %}Start Quiz{% endif %}
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLite Learning Platform</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Prism.js for code highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/themes/prism.min.css" rel="stylesheet" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <img src="{{ url_for('static', filename='sqlite_learner_logo.png') }}" alt="Logo" class="nav-logo">
+                <span>SQLite Learner</span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="{{ 'active' if request.path == '/' else '' }}">Playground</a>
+                <a href="/manage-dbs" class="{{ 'active' if request.path == '/manage-dbs' else '' }}">Databases</a>
+                <a href="/help" class="{{ 'active' if request.path == '/help' else '' }}">SQL Reference</a>
+                <a href="/tutorials" class="{{ 'active' if request.path == '/tutorials' else '' }}">Tutorials</a>
+                <a href="/quizzes" class="{{ 'active' if request.path == '/quizzes' else '' }}">Quizzes</a>
+            </div>
+            <div class="nav-user">
+                <button class="btn-primary">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 SQLite Learning Platform. Google Inspired Design.</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/prism.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

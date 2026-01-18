@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="playground-grid">
+    <aside class="sidebar-card">
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 0.5rem; font-weight: 500;">Active Session</h3>
+            <form action="/switch_db" method="POST" id="db-switch-form">
+                <select name="db_name" onchange="this.form.submit()"
+                    style="width: 100%; padding: 8px; border: 1px solid var(--border-grey); border-radius: 4px; background: var(--hover-grey); cursor: pointer;">
+                    {% for db_file in databases %}
+                    <option value="{{ db_file }}" {% if db_file==active_db %}selected{% endif %}>{{ db_file }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <h3 style="margin-bottom: 1rem; font-weight: 500; border-top: 1px solid var(--border-grey); padding-top: 1rem;">
+            Schema Explorer</h3>
+        {% for table, columns in schema.items() %}
+        <div class="schema-item">
+            <span class="table-name">{{ table }}</span>
+            <ul class="column-list">
+                {% for col in columns %}
+                <li>{{ col }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+        <div style="margin-top: 2rem; font-size: 0.8rem; color: var(--text-grey);">
+            <p><strong>Sample DB:</strong> School</p>
+            <p>Try: <code>SELECT * FROM students</code></p>
+        </div>
+    </aside>
+
+    <!-- Main Section: Editor & Results -->
+    <section class="editor-section">
+        <div class="card">
+            <h3 style="margin-bottom: 1rem; font-weight: 500;">SQL Editor</h3>
+            <textarea id="sql-editor"
+                placeholder="Type your SQL query here...">SELECT * FROM students LIMIT 5;</textarea>
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+                <button id="run-btn" class="btn-primary">Run Query</button>
+            </div>
+        </div>
+
+        <div class="card" id="results-card" style="flex: 1; display: flex; flex-direction: column;">
+            <h3 style="margin-bottom: 1rem; font-weight: 500;">Results</h3>
+            <div id="status-message" style="margin-bottom: 1rem; font-size: 0.9rem;"></div>
+            <div class="result-table-container" id="results-container">
+                <p style="padding: 2rem; text-align: center; color: var(--text-grey);">Execute a query to see results.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('run-btn').addEventListener('click', async () => {
+        const query = document.getElementById('sql-editor').value;
+        const resultsContainer = document.getElementById('results-container');
+        const statusMsg = document.getElementById('status-message');
+        const runBtn = document.getElementById('run-btn');
+
+        runBtn.disabled = true;
+        runBtn.innerText = 'Running...';
+        statusMsg.innerHTML = 'Connecting to database...';
+
+        try {
+            const response = await fetch('/playground', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query })
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                statusMsg.innerHTML = `<span style="color: var(--google-green)">${result.message}</span>`;
+
+                if (result.data.length > 0) {
+                    let html = '<table><thead><tr>';
+                    result.columns.forEach(col => {
+                        html += `<th>${col}</th>`;
+                    });
+                    html += '</tr></thead><tbody>';
+
+                    result.data.forEach(row => {
+                        html += '<tr>';
+                        result.columns.forEach(col => {
+                            html += `<td>${row[col] !== null ? row[col] : 'NULL'}</td>`;
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table>';
+                    resultsContainer.innerHTML = html;
+                } else {
+                    resultsContainer.innerHTML = '<p style="padding: 2rem; text-align: center; color: var(--text-grey);">Query returned no results.</p>';
+                }
+            } else {
+                statusMsg.innerHTML = `<span style="color: var(--google-red)">Error: ${result.message}</span>`;
+                resultsContainer.innerHTML = '<p style="padding: 2rem; text-align: center; color: var(--text-grey);">Check your syntax and try again.</p>';
+            }
+        } catch (err) {
+            statusMsg.innerHTML = `<span style="color: var(--google-red)">Network Error: ${err.message}</span>`;
+        } finally {
+            runBtn.disabled = false;
+            runBtn.innerText = 'Run Query';
+        }
+    });
+</script>
+{% endblock %}

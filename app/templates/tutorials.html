@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1300px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-weight: 500; font-size: 2.5rem; margin-bottom: 0.5rem;">SQLite Master Curriculum</h1>
+        <p style="color: var(--text-grey); font-size: 1.1rem;">From basic selection to advanced triggers and
+            transactions.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 3rem;">
+        <!-- Extensive Sidebar -->
+        <aside
+            style="position: sticky; top: 100px; height: calc(100vh - 150px); overflow-y: auto; padding-right: 1.5rem;">
+            <div class="curriculum-nav">
+                <div class="nav-group">
+                    <span class="group-title">Module 1: Core Syntax</span>
+                    <a href="#data-types" class="nav-item">Data Types</a>
+                    <a href="#variables" class="nav-item">Variables & Params</a>
+                    <a href="#constraints" class="nav-item">Constraints</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="group-title">Module 2: Table Management</span>
+                    <a href="#create-table" class="nav-item">CREATE TABLE</a>
+                    <a href="#alter-table" class="nav-item">ALTER TABLE</a>
+                    <a href="#drop-table" class="nav-item">DROP TABLE</a>
+                    <a href="#views" class="nav-item">VIEWs</a>
+                    <a href="#indexes" class="nav-item">INDEXes</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="group-title">Module 3: Data Manipulation</span>
+                    <a href="#insert" class="nav-item">INSERT INTO</a>
+                    <a href="#update" class="nav-item">UPDATE</a>
+                    <a href="#delete" class="nav-item">DELETE</a>
+                    <a href="#upsert" class="nav-item">UPSERT</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="group-title">Module 4: Querying</span>
+                    <a href="#select" class="nav-item">SELECT Statement</a>
+                    <a href="#where" class="nav-item">WHERE Clauses</a>
+                    <a href="#joins" class="nav-item">JOINs (Inner, Left)</a>
+                    <a href="#group-by" class="nav-item">GROUP BY & HAVING</a>
+                    <a href="#unions" class="nav-item">UNION & INTERSECT</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="group-title">Module 5: Advanced</span>
+                    <a href="#transactions" class="nav-item">TRANSACTIONS</a>
+                    <a href="#triggers" class="nav-item">TRIGGERS</a>
+                    <a href="#pragmas" class="nav-item">PRAGMAs</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Detailed Content -->
+        <div style="display: flex; flex-direction: column; gap: 5rem; padding-bottom: 20rem;">
+
+            <section id="data-types">
+                <h2 class="lesson-title">Storage Classes (Data Types)</h2>
+                <div class="card">
+                    <p>SQLite uses a <strong>manifest typing</strong> system. Most SQL databases use static typing where
+                        each column has a fixed type. In SQLite, the datatype of a value is associated with the value
+                        itself, not its container.</p>
+                    <div style="margin-top: 1.5rem;">
+                        <span class="badge-blue">TEXT</span> Strings (UTF-8, UTF-16)<br>
+                        <span class="badge-blue">INTEGER</span> Signed integers<br>
+                        <span class="badge-blue">REAL</span> Floating point numbers<br>
+                        <span class="badge-blue">BLOB</span> Binary data<br>
+                        <span class="badge-blue">NULL</span> No value
+                    </div>
+                </div>
+            </section>
+
+            <section id="variables">
+                <h2 class="lesson-title">Variables & Parameters</h2>
+                <div class="card">
+                    <p>To write secure code, never concatenate strings. Use placeholders:</p>
+                    <pre><code class="language-sql">-- Positional parameters
+SELECT * FROM users WHERE id = ?;
+
+-- Named parameters
+SELECT * FROM users WHERE username = :name;</code></pre>
+                    <div class="pro-tip">Pro-Tip: Named parameters make your code more readable when you have many
+                        filters.</div>
+                </div>
+            </section>
+
+            <section id="create-table">
+                <h2 class="lesson-title">CREATE TABLE</h2>
+                <div class="card">
+                    <p>Building the foundation of your database. You define column names, types, and constraints here.
+                    </p>
+                    <pre><code class="language-sql">CREATE TABLE profile (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bio TEXT CHECK(length(bio) < 500),
+    user_id INTEGER,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);</code></pre>
+                </div>
+            </section>
+
+            <section id="views">
+                <h2 class="lesson-title">VIEWs</h2>
+                <div class="card">
+                    <p>A View is a virtual table based on the result-set of an SQL statement. It doesn't store data
+                        itself but provides a simplified way to query complex structures.</p>
+                    <pre><code class="language-sql">CREATE VIEW student_report AS
+SELECT s.name, e.grade, c.course_name
+FROM students s
+JOIN enrollments e ON s.id = e.student_id
+JOIN courses c ON e.course_id = c.id;
+
+-- Now you can query the view like a table
+SELECT * FROM student_report;</code></pre>
+                </div>
+            </section>
+
+            <section id="upsert">
+                <h2 class="lesson-title">UPSERT (ON CONFLICT)</h2>
+                <div class="card">
+                    <p>UPSERT is a "smart insert". It attempts to insert, but if a unique constraint is violated, it
+                        updates the existing row instead.</p>
+                    <pre><code class="language-sql">INSERT INTO user_stats(user_id, login_count)
+VALUES (42, 1)
+ON CONFLICT(user_id)
+DO UPDATE SET login_count = login_count + 1;</code></pre>
+                </div>
+            </section>
+
+            <section id="joins">
+                <h2 class="lesson-title">Advanced JOINs</h2>
+                <div class="card">
+                    <h3>Inner Join</h3>
+                    <p>Returns rows when there is a match in both tables.</p>
+                    <pre><code class="language-sql">SELECT * FROM A INNER JOIN B ON A.id = B.a_id;</code></pre>
+
+                    <h3 style="margin-top: 1.5rem;">Left Join</h3>
+                    <p>Returns all rows from the left table, and matched rows from the right table. (Unmatched
+                        right-side rows will be NULL).</p>
+                    <pre><code class="language-sql">SELECT a.name, b.order_total
+FROM customers a
+LEFT JOIN orders b ON a.id = b.cust_id;</code></pre>
+                </div>
+            </section>
+
+            <section id="transactions">
+                <h2 class="lesson-title">TRANSACTIONS (ACID)</h2>
+                <div class="card">
+                    <p>Transactions ensure that a series of operations are <strong>Atomic</strong>. All succeed, or none
+                        do.</p>
+                    <div class="warning-box">Crucial for financial operations or multi-table updates.</div>
+                    <pre><code class="language-sql">BEGIN TRANSACTION;
+
+UPDATE savings SET balance = balance - 500 WHERE id = 1;
+UPDATE checking SET balance = balance + 500 WHERE id = 1;
+
+-- If both OK:
+COMMIT;
+
+-- If error occurs:
+ROLLBACK;</code></pre>
+                </div>
+            </section>
+
+            <section id="triggers">
+                <h2 class="lesson-title">TRIGGERS</h2>
+                <div class="card">
+                    <p>Triggers are database callbacks that run automatically when an INSERT, UPDATE, or DELETE happens.
+                    </p>
+                    <pre><code class="language-sql">CREATE TRIGGER log_change AFTER UPDATE ON inventory
+BEGIN
+    INSERT INTO audit(old_val, new_val) VALUES (OLD.qty, NEW.qty);
+END;</code></pre>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .lesson-title {
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+        border-bottom: 2px solid #f1f3f4;
+        padding-bottom: 0.5rem;
+    }
+
+    .curriculum-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .group-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-item {
+        text-decoration: none;
+        color: var(--text-grey);
+        font-size: 0.9rem;
+        padding: 8px 12px;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .nav-item:hover {
+        background: var(--hover-grey);
+        color: var(--google-blue);
+        padding-left: 20px;
+    }
+
+    .badge-blue {
+        background: #e8f0fe;
+        color: var(--google-blue);
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-right: 10px;
+        display: inline-block;
+        margin-bottom: 5px;
+    }
+
+    .pro-tip {
+        background: #e6f4ea;
+        color: #1e8e3e;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 5px solid var(--google-green);
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .warning-box {
+        background: #fef7e0;
+        color: #b05000;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 5px solid var(--google-yellow);
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    section {
+        scroll-margin-top: 100px;
+    }
+</style>
+{% endblock %}

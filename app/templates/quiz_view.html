@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <a href="/quizzes" style="color: var(--google-blue); text-decoration: none; font-size: 0.9rem;">&larr; Back to
+        Quizzes</a>
+    <h1 style="margin: 1.5rem 0; font-weight: 500;">{{ quiz.title }}</h1>
+
+    <div id="quiz-container" data-quiz-id="{{ quiz.id }}">
+        {% for q in questions %}
+        <div class="card quiz-question" data-question-id="{{ q.id }}" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <p style="font-weight: 500; font-size: 1.1rem; margin: 0;">{{ loop.index }}. {{ q.question_text }}</p>
+                <button class="hint-btn show-hint-trigger" data-question-id="{{ q.id }}"
+                    style="background: none; border: 1px solid var(--google-blue); color: var(--google-blue); cursor: pointer; border-radius: 4px; padding: 4px 12px; font-size: 0.8rem;">Need
+                    a hint?</button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                <label class="quiz-option">
+                    <input type="radio" name="q{{ q.id }}" value="A"> A) {{ q.option_a }}
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q{{ q.id }}" value="B"> B) {{ q.option_b }}
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q{{ q.id }}" value="C"> C) {{ q.option_c }}
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q{{ q.id }}" value="D"> D) {{ q.option_d }}
+                </label>
+            </div>
+            <div id="hint-box-{{ q.id }}" class="hint-box"
+                style="display: none; margin-top: 1rem; padding: 10px; background: #e8f0fe; border-radius: 4px; font-size: 0.85rem; border-left: 4px solid var(--google-blue);">
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="display: flex; justify-content: center; margin-top: 2rem;">
+            <button class="btn-primary" id="submit-quiz-btn">Submit Quiz</button>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div id="result-modal" class="modal-overlay">
+    <div class="modal-card" style="text-align: center;">
+        <div id="score-circle"
+            style="width: 100px; height: 100px; border-radius: 50%; border: 8px solid var(--google-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.5rem; font-weight: 500;">
+            0%</div>
+        <h2 id="result-title" style="margin-bottom: 0.5rem;">Quiz Complete!</h2>
+        <p id="result-text" style="color: var(--text-grey); margin-bottom: 1.5rem;">You gained 0 XP</p>
+        <button class="btn-primary" onclick="window.location.href='/quizzes'">Back to Quizzes</button>
+    </div>
+</div>
+
+<style>
+    .quiz-option {
+        padding: 12px;
+        border: 1px solid var(--border-grey);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .quiz-option:hover {
+        background: var(--hover-grey);
+    }
+
+    input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 8px;
+        width: 400px;
+        box-shadow: var(--shadow);
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function handleHintClick(event) {
+        const questionId = event.currentTarget.dataset.questionId;
+        const hintBox = document.getElementById(`hint-box-${questionId}`);
+        if (hintBox.style.display === 'block') { hintBox.style.display = 'none'; return; }
+        try {
+            const response = await fetch(`/api/hint/${questionId}`);
+            const data = await response.json();
+            hintBox.innerText = "💡 Hint: " + data.hint;
+            hintBox.style.display = 'block';
+        } catch (e) {
+            hintBox.innerText = "💡 Hint: Check the SQL Reference!";
+            hintBox.style.display = 'block';
+        }
+    }
+
+    document.querySelectorAll('.show-hint-trigger').forEach(btn => {
+        btn.addEventListener('click', handleHintClick);
+    });
+
+    document.getElementById('submit-quiz-btn').addEventListener('click', async () => {
+        const quizId = document.getElementById('quiz-container').dataset.quizId;
+        const answers = {};
+        document.querySelectorAll('.quiz-question').forEach(q => {
+            const qId = q.dataset.questionId;
+            const selected = q.querySelector(`input[name="q${qId}"]:checked`);
+            if (selected) answers[qId] = selected.value;
+        });
+
+        try {
+            const response = await fetch('/submit_quiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quiz_id: quizId, answers: answers })
+            });
+            const result = await response.json();
+
+            document.getElementById('score-circle').innerText = result.score + '%';
+            document.getElementById('result-text').innerText = `You got ${result.correct}/${result.total} correct and gained ${result.xp_gained} XP!`;
+            document.getElementById('result-modal').style.display = 'flex';
+        } catch (err) {
+            alert("Error submitting quiz.");
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+.DS_Store
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Exceptions: Allow dummy/sample databases
+!data/samples/*.db

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h1 style="font-weight: 500; margin-bottom: 2rem;">SQLite Master Reference</h1>
+    <p style="color: var(--text-grey); margin-bottom: 2rem;">The ultimate cheat sheet for all SQLite commands,
+        variables, and syntax.</p>
+
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 3rem;">
+        <!-- Sticky Sidebar Menu -->
+        <aside
+            style="position: sticky; top: 100px; height: calc(100vh - 150px); overflow-y: auto; padding-right: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <h4
+                    style="color: var(--text-grey); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem;">
+                    Core Syntax</h4>
+                <a href="#data-types" class="ref-link">Data Types</a>
+                <a href="#variables" class="ref-link">Variables & Parameters</a>
+                <a href="#constraints" class="ref-link">Constraints</a>
+
+                <h4
+                    style="color: var(--text-grey); font-size: 0.8rem; text-transform: uppercase; margin: 1.5rem 0 0.5rem 0;">
+                    Table Management</h4>
+                <a href="#create-table" class="ref-link">CREATE TABLE</a>
+                <a href="#alter-table" class="ref-link">ALTER TABLE</a>
+                <a href="#drop-table" class="ref-link">DROP TABLE</a>
+                <a href="#views" class="ref-link">VIEWs</a>
+                <a href="#indexes" class="ref-link">INDEXes</a>
+
+                <h4
+                    style="color: var(--text-grey); font-size: 0.8rem; text-transform: uppercase; margin: 1.5rem 0 0.5rem 0;">
+                    Data Manipulation</h4>
+                <a href="#insert" class="ref-link">INSERT INTO</a>
+                <a href="#update" class="ref-link">UPDATE</a>
+                <a href="#delete" class="ref-link">DELETE</a>
+                <a href="#upsert" class="ref-link">UPSERT (ON CONFLICT)</a>
+
+                <h4
+                    style="color: var(--text-grey); font-size: 0.8rem; text-transform: uppercase; margin: 1.5rem 0 0.5rem 0;">
+                    Querying</h4>
+                <a href="#select" class="ref-link">SELECT Statement</a>
+                <a href="#where" class="ref-link">WHERE Clauses</a>
+                <a href="#joins" class="ref-link">JOINs (Inner, Left)</a>
+                <a href="#group-by" class="ref-link">GROUP BY & HAVING</a>
+                <a href="#unions" class="ref-link">UNION & INTERSECT</a>
+
+                <h4
+                    style="color: var(--text-grey); font-size: 0.8rem; text-transform: uppercase; margin: 1.5rem 0 0.5rem 0;">
+                    Advanced</h4>
+                <a href="#transactions" class="ref-link">TRANSACTIONS</a>
+                <a href="#triggers" class="ref-link">TRIGGERS</a>
+                <a href="#pragmas" class="ref-link">PRAGMAs (Settings)</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div style="display: flex; flex-direction: column; gap: 4rem;">
+
+            <section id="variables">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">Variables & Bind Parameters
+                </h2>
+                <div class="card">
+                    <p>In SQLite, variables are typically handled via <strong>bind parameters</strong> in your code
+                        (Python, JS, etc.) to prevent SQL Injection.</p>
+                    <table style="margin-top: 1.5rem;">
+                        <thead>
+                            <tr>
+                                <th>Placeholder</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>?</code></td>
+                                <td>Question mark placeholders (positional).</td>
+                            </tr>
+                            <tr>
+                                <td><code>:name</code></td>
+                                <td>Named parameters using a colon.</td>
+                            </tr>
+                            <tr>
+                                <td><code>@name</code></td>
+                                <td>Named parameters using the at-sign.</td>
+                            </tr>
+                            <tr>
+                                <td><code>$name</code></td>
+                                <td>Named parameters using the dollar sign.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3 style="margin-top: 1.5rem;">Example (Python Integration)</h3>
+                    <pre><code class="language-python">cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+cursor.execute("UPDATE users SET name = :name WHERE id = :id", {"name": "Alex", "id": 1})</code></pre>
+                </div>
+            </section>
+
+            <section id="constraints">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">Column Constraints</h2>
+                <div class="card">
+                    <ul>
+                        <li><strong>NOT NULL</strong>: Column cannot have NULL values.</li>
+                        <li><strong>UNIQUE</strong>: All values in the column must be different.</li>
+                        <li><strong>PRIMARY KEY</strong>: Unique identifier for each row (auto-indexes).</li>
+                        <li><strong>FOREIGN KEY</strong>: Links to a PRIMARY KEY in another table.</li>
+                        <li><strong>CHECK</strong>: Ensures values meet a specific condition (e.g.,
+                            <code>CHECK(age >= 18)</code>).</li>
+                        <li><strong>DEFAULT</strong>: Sets a default value if none is provided.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="upsert">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">UPSERT (ON CONFLICT)</h2>
+                <div class="card">
+                    <p>Insert a row, or update it if it already exists based on a unique constraint.</p>
+                    <pre><code class="language-sql">INSERT INTO users (id, name, visits) 
+VALUES (1, 'Alice', 1)
+ON CONFLICT(id) 
+DO UPDATE SET visits = visits + 1;</code></pre>
+                </div>
+            </section>
+
+            <section id="transactions">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">Transactions</h2>
+                <div class="card">
+                    <p>Group multiple SQL statements into a single unit of work. If one fails, you can roll back the
+                        entire group.</p>
+                    <pre><code class="language-sql">BEGIN TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT; -- Or ROLLBACK if something went wrong</code></pre>
+                </div>
+            </section>
+
+            <section id="triggers">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">Triggers</h2>
+                <div class="card">
+                    <p>Automatically execute SQL logic when an event (INSERT, UPDATE, DELETE) occurs on a table.</p>
+                    <pre><code class="language-sql">CREATE TRIGGER update_logs AFTER UPDATE ON users
+BEGIN
+  INSERT INTO audit_logs(user_id, action) VALUES (old.id, 'updated');
+END;</code></pre>
+                </div>
+            </section>
+
+            <section id="pragmas">
+                <h2 style="font-weight: 500; color: var(--text-dark); margin-bottom: 1rem;">PRAGMA Commands</h2>
+                <div class="card">
+                    <p>Internal settings for the SQLite engine.</p>
+                    <pre><code class="language-sql">PRAGMA foreign_keys = ON; -- Enable foreign key enforcement
+PRAGMA table_info('users'); -- Get column info
+PRAGMA database_list; -- List attached databases</code></pre>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .ref-link {
+        text-decoration: none;
+        color: var(--text-grey);
+        font-size: 0.95rem;
+        padding: 6px 12px;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .ref-link:hover {
+        background: var(--hover-grey);
+        color: var(--google-blue);
+    }
+
+    section {
+        scroll-margin-top: 100px;
+    }
+
+    aside::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    aside::-webkit-scrollbar-thumb {
+        background: var(--border-grey);
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
